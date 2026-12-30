@@ -1,0 +1,11 @@
+X-Office (add-on for XBPM)
+Copyright 2026 Calibrum Sp. z o.o.
+
+Licensed under the Apache License, Version 2.0.
+
+Libraries installed with the add-on, under their own licences:
+  python-docx (MIT), openpyxl (MIT), et_xmlfile (MIT), lxml (BSD-3-Clause),
+  typing_extensions (PSF-2.0), xlrd (BSD-3-Clause), defusedxml (PSF-2.0).
+
+Optional, installed separately by the administrator and not part of this package:
+  LibreOffice (MPL-2.0).

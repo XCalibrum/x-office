@@ -1,0 +1,11 @@
+{
+  "id": "x-office",
+  "name": "X-Office",
+  "version": "0.1.0",
+  "api_version": 1,
+  "module": "xoffice_addon",
+  "description": {
+    "pl": "Word i Excel dla agentów: czytanie, tworzenie i edycja plików DOC, DOCX, XLS i XLSX.",
+    "en": "Word and Excel for agents: read, create and edit DOC, DOCX, XLS and XLSX files."
+  }
+}
