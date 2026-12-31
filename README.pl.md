@@ -19,7 +19,8 @@ Zamiana na PDF też wymaga LibreOffice.
 1. W XBPM otwórz **Ustawienia → Dodatki** i wybierz **Zainstaluj X-Office**. Bez dostępu do GitHuba użyj instalacji
    z pliku ZIP (serwer nadal potrzebuje dostępu do PyPI po biblioteki).
 2. Serwer MCP **X-Office** i komendy lokalne pojawiają się same. Dodaj je do skilla, a skill daj agentowi.
-3. Opcjonalnie, dla `.doc` i PDF: na serwerze XBPM uruchom `scripts/install-libreoffice.sh` albo
+3. Opcjonalnie, dla `.doc` i PDF: w **Ustawienia → Dodatki → X-Office** kliknij **Zainstaluj LibreOffice** (tylko
+   administrator serwera). Gdy proces XBPM nie ma praw do instalowania programów, uruchom na serwerze `scripts/install-libreoffice.sh` albo
    `scripts/install-libreoffice.ps1` (są też w katalogu zainstalowanego dodatku, `var/addons/x-office/scripts`).
 
 ## Narzędzia

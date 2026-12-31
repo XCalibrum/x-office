@@ -20,7 +20,8 @@ Conversion to PDF also needs LibreOffice.
    from a ZIP file** (the server still needs access to PyPI for the libraries).
 2. The MCP server **X-Office** and the local commands appear by themselves. Add them to a skill and give the skill to
    an agent.
-3. Optional, for `.doc` and PDF: run on the XBPM server `scripts/install-libreoffice.sh` or
+3. Optional, for `.doc` and PDF: in **Settings → Add-ons → X-Office** click **Install LibreOffice** (server
+   administrator only). If the XBPM process has no rights to install software, run on the XBPM server `scripts/install-libreoffice.sh` or
    `scripts/install-libreoffice.ps1` (they are also inside the installed add-on folder,
    `var/addons/x-office/scripts`).
 

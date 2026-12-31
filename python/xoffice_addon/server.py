@@ -10,7 +10,7 @@ from xoffice_addon import documents, excel, word
 from xoffice_addon.word import Invalid
 
 #: zmienia się razem z zestawem narzędzi, więc trwający przebieg nie dostanie czegoś innego niż widział
-KEY = "1"
+KEY = "2"
 
 _FILE = {
     "description": 'Plik: id, odnośnik {"$file": {"id": …}} albo ścieżka attachments/… z katalogu roboczego.',
@@ -53,7 +53,8 @@ def tool_list() -> list[dict[str, Any]]:
             "Zmienia plik i zapisuje jako nowy (oryginał zostaje). Wszystkie zmiany podaj w jednym wywołaniu. "
             "Word: {op: replace, find, text, all}, {op: set, block: p3, text}, {op: insert_after | insert_before, "
             "block, text (Markdown)}, {op: append, text}, {op: delete, block}, {op: set_cell, block: t1, row, "
-            "column, text}, {op: add_row, block: t1, values}. Excel: {op: set, sheet, cell: B2, value}, "
+            "column, text}, {op: add_row, block: t1, values}, {op: format, block, bold, italic, underline, size, color: "
+            "RRGGBB, align: left|center|right|justify, style}. Excel: {op: set, sheet, cell: B2, value}, "
             "{op: append_rows, rows}, {op: delete_rows, row, count}, {op: add_sheet, name, rows}, "
             "{op: rename_sheet, name}, {op: format, range: A1:C1, bold, italic, number_format, fill}, "
             "{op: column_width, column: A, width}. Adresy bloków dotyczą pliku sprzed zmian.",

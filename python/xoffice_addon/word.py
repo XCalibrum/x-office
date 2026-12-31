@@ -10,8 +10,10 @@ from typing import Any
 
 from docx import Document
 from docx.oxml.ns import qn
+from docx.shared import Pt, RGBColor
 from docx.table import Table
 from docx.text.paragraph import Paragraph
+from docx.text.run import Run
 
 MAX_CHARS = 60_000
 _INLINE = re.compile(r"(\*\*.+?\*\*|\*[^*\n]+?\*)")
@@ -219,6 +221,46 @@ def _set_text(paragraph: Any, text: str) -> None:
         run._r.insert(0, copy.deepcopy(formatting))
 
 
+ALIGN = {"left": 0, "center": 1, "right": 2, "justify": 3}
+
+
+def _format(doc: Any, block: Any, op: dict[str, Any]) -> None:
+    """Wygląd akapitu albo całej tabeli; pomija to, czego operacja nie podaje."""
+    if isinstance(block, Table):
+        paragraphs = [p for row in block.rows for c in row.cells for p in c.paragraphs]
+    else:
+        paragraphs = [block]
+    style, align, color = op.get("style"), op.get("align"), op.get("color")
+    if style is not None and not _style(doc, str(style)):
+        raise Invalid(f"Dokument nie ma stylu „{style}”.")
+    if align is not None and align not in ALIGN:
+        raise Invalid(f"„align” to jedno z: {', '.join(ALIGN)}.")
+    if color is not None:
+        color = str(color).lstrip("#")
+        if not re.fullmatch(r"[0-9A-Fa-f]{6}", color):
+            raise Invalid("Kolor podaj jako RRGGBB.")
+    size = op.get("size")
+    if size is not None and (not isinstance(size, (int, float)) or not 1 <= size <= 400):
+        raise Invalid("Rozmiar czcionki to liczba od 1 do 400.")
+    if all(op.get(k) is None for k in ("style", "align", "color", "size", "bold", "italic", "underline")):
+        raise Invalid("Podaj, co zmienić: style, align, bold, italic, underline, size albo color.")
+    for paragraph in paragraphs:
+        if style is not None:
+            paragraph.style = str(style)
+        if align is not None:
+            paragraph.alignment = ALIGN[align]
+        # także fragmenty w odnośnikach, których paragraph.runs nie pokazuje
+        for element in paragraph._p.iter(qn("w:r")):
+            run = Run(element, paragraph)
+            for key in ("bold", "italic", "underline"):
+                if op.get(key) is not None:
+                    setattr(run, key, bool(op[key]))
+            if size is not None:
+                run.font.size = Pt(size)
+            if color is not None:
+                run.font.color.rgb = RGBColor.from_string(color.upper())
+
+
 def _block(found: dict[str, Any], key: Any, kind: type) -> Any:
     block = found.get(str(key))
     if not isinstance(block, kind):
@@ -278,6 +320,11 @@ def edit(data: bytes, operations: list[dict[str, Any]]) -> tuple[bytes, list[str
                     tails[key] = anchor
             elif kind == "append":
                 add_markdown(doc, str(op.get("text") or ""))
+            elif kind == "format":
+                key = str(op.get("block"))
+                if key not in found:
+                    raise Invalid(f"Nie ma bloku „{key}”.")
+                _format(doc, found[key], op)
             elif kind == "set_cell":
                 table = _block(found, op.get("block"), Table)
                 row, column = int(op.get("row") or 0), int(op.get("column") or 0)

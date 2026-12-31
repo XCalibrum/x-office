@@ -27,6 +27,7 @@ def main() -> None:
             archive.write(ROOT / name, name)
         for path in sorted((ROOT / "python").rglob("*.py")):
             archive.write(path, path.relative_to(ROOT).as_posix())
+        archive.write(ROOT / "web" / "index.js", "web/index.js")
     print(f"{target} (wersja {version})")
 
 

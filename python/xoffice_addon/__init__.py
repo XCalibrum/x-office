@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""X-Office: dodatek do XBPM z narzędziami do plików Word i Excel. Sam nie ma ekranów ani tras."""
+"""X-Office: dodatek do XBPM z narzędziami do plików Word i Excel. Ekran ma tylko w ustawieniach: wymagania serwera."""
 
 from __future__ import annotations
 
@@ -46,6 +46,28 @@ def local_commands(host: Any) -> list[dict[str, Any]]:
     ]
 
 
+def requirement_routes(router: Any, host: Any) -> None:
+    """``/api/x/x-office/requirements``: stan i instalacja programów, tylko dla administratora serwera."""
+    from fastapi import Depends
+
+    from xoffice_addon.requirements import Installer
+
+    installer = Installer()
+    admin = Depends(host.admin)
+    session = Depends(host.db_session)
+
+    @router.get("/requirements")
+    async def requirements(_actor: Any = admin) -> list[dict[str, Any]]:
+        return installer.status()
+
+    @router.post("/requirements/libreoffice/install")
+    async def install(actor: Any = admin, s: Any = session) -> list[dict[str, Any]]:
+        if installer.start():
+            host.record_audit(s, "install", "libreoffice", {}, actor_id=actor.user_id)
+            await s.commit()
+        return installer.status()
+
+
 def create(host: Any) -> Any:
     from fastapi import APIRouter
 
@@ -58,4 +80,5 @@ def create(host: Any) -> Any:
     router.mcp_servers = {"catalog": tools.catalog, "tools": tools.tools, "call": tools.call}  # type: ignore[attr-defined]
     router.agent_server = "X-Office"  # type: ignore[attr-defined]
     router.local_commands = local_commands(host)  # type: ignore[attr-defined]
+    requirement_routes(router, host)
     return router

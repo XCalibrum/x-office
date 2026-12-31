@@ -106,3 +106,22 @@ def test_cli_stays_in_folder(tmp_path: Path) -> None:
 def test_convert_to_pdf() -> None:
     name, data = documents.convert("a.docx", sample_docx(), "pdf")
     assert name == "a.pdf" and data.startswith(b"%PDF")
+
+
+def test_format_docx() -> None:
+    _, out, done, _ = documents.edit(
+        "a.docx",
+        sample_docx(),
+        [
+            {"op": "format", "block": "p2", "bold": False, "size": 14, "color": "#ff0000", "align": "center"},
+            {"op": "format", "block": "t1", "italic": True},
+        ],
+    )
+    doc = word.load(out)
+    runs = doc.paragraphs[1].runs
+    assert done == ["format", "format"] and doc.paragraphs[1].alignment == 1
+    assert all(r.bold is False and r.font.size.pt == 14 and str(r.font.color.rgb) == "FF0000" for r in runs)
+    assert doc.tables[0].cell(0, 0).paragraphs[0].runs[0].italic
+    for bad in ({}, {"align": "x"}, {"color": "red"}, {"size": "14"}, {"style": "Brak"}):
+        with pytest.raises(Invalid):
+            word.edit(out, [{"op": "format", "block": "p2", **bad}])

@@ -36,7 +36,7 @@ def kind_of(name: str, data: bytes) -> str:
             return "docx"
         if "xl/workbook.xml" in names:
             return "xlsm" if "xl/vbaProject.bin" in names else "xlsx"
-    raise Invalid("X-Office obsługuje pliki DOC, DOCX, XLS i XLSX. PDF czyta X-Reader.")
+    raise Invalid("X-Office obsługuje pliki DOC, DOCX, XLS i XLSX. PDF czyta X-Reader, a jego to_docx robi z niego DOCX do edycji.")
 
 
 def renamed(name: str, suffix: str) -> str:

@@ -1,7 +1,7 @@
 {
   "id": "x-office",
   "name": "X-Office",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "api_version": 1,
   "module": "xoffice_addon",
   "description": {
